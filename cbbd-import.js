@@ -108,8 +108,9 @@
         while(cursor<=seasonEnd){
           const end=new Date(Math.min(addDays(cursor,13).getTime(),seasonEnd.getTime()));
           const key=season+":"+date(cursor)+":"+date(end);
-          if(progress[key]){cursor=addDays(end,1);continue;}
-          status.textContent="Season "+(season-1)+"–"+String(season).slice(-2)+" · "+date(cursor)+" to "+date(end)+" · fetching";
+          const refreshRecentCurrentSeason = season===LAST_SEASON && end>=addDays(today,-45);
+          if(progress[key]&&!refreshRecentCurrentSeason){cursor=addDays(end,1);continue;}
+          status.textContent="Season "+(season-1)+"–"+String(season).slice(-2)+" · "+date(cursor)+" to "+date(end)+(refreshRecentCurrentSeason?" · refreshing recent data":" · fetching");
           const raw=await fetchWindow(season,cursor,end);received+=raw.length;
           const games=assemble(raw,season);
           await saveBatch(games);saved+=games.length;
