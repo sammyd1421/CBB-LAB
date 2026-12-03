@@ -33,11 +33,12 @@ export default async function handler(req, res) {
   const season = Number(req.query.season || 0);
   const currentSeason = new Date().getUTCFullYear() + (new Date().getUTCMonth() >= 9 ? 1 : 0);
   const isCurrentSeason = season === currentSeason;
-  // Shared Vercel CDN cache: completed historical seasons are effectively immutable,
-  // so every visitor can reuse the same response for up to a year. Current-season
-  // scores are refreshed every 6 hours; lines are also shared for 6 hours.
-  const cacheSeconds = isCurrentSeason ? 900 : (resource === "lines" ? 21600 : 31536000);
-  res.setHeader("Cache-Control", "public, s-maxage=" + cacheSeconds + ", stale-while-revalidate=" + (cacheSeconds * 7));
+  // Current-season schedules and box scores need a short freshness window so
+  // same-day updates (final scores, postponements, tip changes) propagate quickly.
+  // Historical seasons are effectively immutable; historical lines retain a 6h cache.
+  const cacheSeconds = isCurrentSeason ? 300 : (resource === "lines" ? 21600 : 31536000);
+  const staleSeconds = isCurrentSeason ? 60 : cacheSeconds * 7;
+  res.setHeader("Cache-Control", "public, s-maxage=" + cacheSeconds + ", stale-while-revalidate=" + staleSeconds);
 
   const upstream = new URL("https://api.collegebasketballdata.com/" + resource);
   for (const [key, raw] of Object.entries(req.query)) {
