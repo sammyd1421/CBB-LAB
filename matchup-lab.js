@@ -57,7 +57,7 @@
    return {distance:Math.sqrt(sum/weight),details,coverage:used/v1.length,used};
  }
 
- const RADAR_LABELS=["Adj O","Adj D","Pace","eFG","TO%","ORB%","FT rate","3PA rate","3P%","2P%","Opp eFG","Opp TO","Opp ORB","Opp FT rate","Opp 3PA","Opp 3P","Opp 2P"];
+ const RADAR_LABELS=["Adj O","Adj D","Pace","eFG","TO%","ORB%","FT rate","3PA rate","3P%","2P%","Opp eFG","Opp TO","Def Reb%","Opp FT rate","Opp 3PA","Opp 3P","Opp 2P"];
  function radarOverlay(target,historical,title){
    const cx=180,cy=145,r=91,step=Math.PI*2/FEATURE_KEYS.length;
    const coords=values=>values.map((v,i)=>{const a=-Math.PI/2+i*step,rr=Math.max(.08,Math.min(.96,.56+((Number.isFinite(v)&&Number.isFinite(target[FEATURE_KEYS[i]]))?(v-target[FEATURE_KEYS[i]])/FEATURE_SCALES[i]:0)*.13))*r;return [cx+Math.cos(a)*rr,cy+Math.sin(a)*rr]});
