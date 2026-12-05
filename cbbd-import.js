@@ -14,7 +14,8 @@
     "ohiovalley","ovc","pac12","pac10","patriot","sec","southeastern",
     "southeasternconference","socon","southern","wcc","westcoast",
     "southland","summit","sunbelt","swac","uac","unitedathletic","wac",
-    "westernathletic","westernathleticconference"
+    "westernathletic","westernathleticconference",
+    "independent","independents","ind","diindependents"
   ]);
   const norm=s=>String(s||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]/g,"").replace(/(conference|league)$/,"");
   const isD1=s=>D1.has(norm(s));

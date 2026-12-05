@@ -4,7 +4,8 @@
  const mean=a=>{const v=a.filter(Number.isFinite);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
  const pctValue=x=>x!==null&&Math.abs(x)<=1.5?x*100:x;
  const pct=(x,arr,higher=true)=>{const v=arr.filter(Number.isFinite);if(!Number.isFinite(x)||!v.length)return null;const below=v.filter(y=>higher?y<x:y>x).length;const equal=v.filter(y=>y===x).length;return 100*(below+.5*equal)/v.length};
- function build(games){
+ function build(allGames){
+  const games=g.CBBAdjustedRatings.divisionOne(allGames);
   const groups=new Map();
   const add=(team,opp,season,game,side,score,oppScore)=>{
    if(!team||!opp||score===null||oppScore===null)return;

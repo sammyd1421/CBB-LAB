@@ -1,4 +1,4 @@
-const CACHE_NAME="cbb-lab-shell-v49";
+const CACHE_NAME="cbb-lab-shell-v50";
 const APP_SHELL=[
   "/",
   "/index.html",
@@ -6,16 +6,16 @@ const APP_SHELL=[
   "/manifest.webmanifest",
   "/icons/cbb-lab.svg",
   "/similarity.js?v=20261112-four-factors1",
-  "/ratings-engine.js?v=20261113-generate-fix1",
-  "/team-profiles.js?v=20261113-adjusted-radar1",
+  "/ratings-engine.js?v=20261204-stage1",
+  "/team-profiles.js?v=20261204-stage1",
   "/projections.js",
-  "/app.js",
-  "/cbbd-import.js",
+  "/app.js?v=20261204-stage1",
+  "/cbbd-import.js?v=20261204-stage1",
   "/ratings-import.js",
-  "/matchup-lab.js?v=20261204-distribution-audit3",
-  "/schedule.js?v=20261114-live-date-refresh1",
+  "/matchup-lab.js?v=20261204-stage1",
+  "/schedule.js?v=20261204-stage1",
   "/slate-scanner.js?v=20261112-browser-local-time1",
-  "/similarity-backtest.js?v=20261112-adjusted-validation1",
+  "/similarity-backtest.js?v=20261204-stage1",
   "/backtest.js"
 ];
 self.addEventListener("install",event=>{
@@ -52,12 +52,12 @@ self.addEventListener("fetch",event=>{
   }
   if(/\.(?:js|css|svg|webmanifest)$/.test(url.pathname)){
     event.respondWith((async()=>{
-      const cached=await caches.match(request)||await caches.match(url.pathname,{ignoreSearch:true});
+      const cached=await caches.match(request);
       const network=fetch(request).then(async response=>{
         if(response&&response.ok){const cache=await caches.open(CACHE_NAME);cache.put(request,response.clone())}
         return response;
       }).catch(()=>null);
-      return cached||await network||Response.error();
+      return cached||await network||await caches.match(url.pathname,{ignoreSearch:true})||Response.error();
     })());
   }
 });

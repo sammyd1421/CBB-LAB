@@ -85,11 +85,11 @@
    let windows=0;const incoming=new Map();
    const addDays=(d,n)=>{const x=new Date(d);x.setUTCDate(x.getUTCDate()+n);return x};
    async function windowFetch(from,to){
-     const q=new URLSearchParams({resource:"games",season:"2027",startDateRange:from.toISOString(),endDateRange:to.toISOString()});
+     const q=new URLSearchParams({resource:"games",season:"2027",startDateRange:from.toISOString(),endDateRange:new Date(to.getTime()+86399999).toISOString()});
      const r=await fetch("/api/cbbd?"+q.toString(),{headers:{Accept:"application/json"}});
      if(!r.ok){let m="HTTP "+r.status;try{const e=await r.json();m=e.error||e.message||m}catch{}throw Error(m)}
      const rows=await r.json();if(!Array.isArray(rows))throw Error("Provider returned an unexpected schedule response.");
-     if(rows.length>=3000&&to-from>86400000){const mid=addDays(from,Math.floor((to-from)/172800000));return (await windowFetch(from,mid)).concat(await windowFetch(addDays(mid,1),to))}
+     if(rows.length>=3000&&to-from>=86400000){const mid=addDays(from,Math.floor((to-from)/172800000));return (await windowFetch(from,mid)).concat(await windowFetch(addDays(mid,1),to))}
      return rows;
    }
    try{

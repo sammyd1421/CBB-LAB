@@ -91,11 +91,14 @@
    const lo=league[ownKey],la=league[allowedKey];
    let own=new Map(styleTeams.map(t=>[t,mean(byStyle.get(t).map(r=>r[ownKey]).filter(Number.isFinite))??lo]));
    let allowed=new Map(styleTeams.map(t=>[t,mean(byStyle.get(t).map(r=>r[allowedKey]).filter(Number.isFinite))??la]));
+   // For rebounding, the "allowed" key is defensive rebound rate (higher = tougher
+   // opponent), unlike the other pairs, so its correction has the opposite sign.
+   const dir=ownKey==="orb"?-1:1;
    for(let iter=0;iter<12;iter++){
     const no=new Map(),na=new Map();
     for(const t of styleTeams){const a=byStyle.get(t),n=a.length,w=n/(n+8);
-     const x=mean(a.map(r=>Number.isFinite(r[ownKey])?r[ownKey]-((allowed.get(r.opp)??la)-la):null).filter(Number.isFinite));
-     const y=mean(a.map(r=>Number.isFinite(r[allowedKey])?r[allowedKey]-((own.get(r.opp)??lo)-lo):null).filter(Number.isFinite));
+     const x=mean(a.map(r=>Number.isFinite(r[ownKey])?r[ownKey]-dir*((allowed.get(r.opp)??la)-la):null).filter(Number.isFinite));
+     const y=mean(a.map(r=>Number.isFinite(r[allowedKey])?r[allowedKey]-dir*((own.get(r.opp)??lo)-lo):null).filter(Number.isFinite));
      no.set(t,x===null?lo:w*x+(1-w)*lo);na.set(t,y===null?la:w*y+(1-w)*la);
     }own=no;allowed=na;
    }
@@ -114,5 +117,17 @@
   }
   return result;
  }
- g.CBBAdjustedRatings={build,rowsFrom};
+ // Division I filter for saved data. Non-D1 schools only appear as occasional
+ // opponents, so a school that never reaches 10 games in any season is excluded.
+ // Does nothing until the data holds at least one near-full season (20+ games).
+ function divisionOne(games){
+  const counts=new Map(),most=new Map();
+  for(const g of games)for(const t of [g.homeTeam,g.awayTeam]){
+   if(!t)continue;const k=t+"|"+g.season,c=(counts.get(k)||0)+1;
+   counts.set(k,c);most.set(t,Math.max(most.get(t)||0,c));
+  }
+  if(![...most.values()].some(c=>c>=20))return games;
+  return games.filter(g=>most.get(g.homeTeam)>=10&&most.get(g.awayTeam)>=10);
+ }
+ g.CBBAdjustedRatings={build,rowsFrom,divisionOne};
 })(window);
